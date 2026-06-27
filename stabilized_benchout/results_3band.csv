@@ -1,2 +1,2 @@
 name,method,preset,top_ratio,mid_ratio,bottom_ratio,top_crf,mid_crf,bottom_crf,width,height,frames,fps,duration_s,top_h,mid_h,bottom_h,top_size_bytes,mid_size_bytes,bottom_size_bytes,encoded_size_bytes_total,bitrate_kbps_total,bpp_total,encode_time_s_total,reconstruct_time_s,encode_realtime_factor,reconstruct_realtime_factor,full_psnr_db,full_ssim,mid_psnr_db,mid_ssim
-stabilized,three_band_hevc,medium,0.3,0.3,0.4,44,28,44,1280,720,2221,30.0,74.033,216,216,288,179197,1052120,282911,1514228,163.627,0.005918,30.877,3.51,0.417,0.047,40.180903,0.981482,47.36659,0.990716
+stabilized,three_band_hevc,medium,0.3,0.3,0.4,48,28,48,1280,720,2221,30.0,74.033,216,216,288,142910,1052120,201845,1396875,150.946,0.00546,30.919,3.51,0.418,0.047,37.939043,0.976336,47.36659,0.990716
