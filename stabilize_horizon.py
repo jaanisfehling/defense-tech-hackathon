@@ -344,7 +344,9 @@ def main() -> None:
         default=Path("stabilized/stabilized_ffv1.mkv"),
     )
     parser.add_argument("--debug-output", type=Path, default=None)
-    parser.add_argument("--csv-output", type=Path, default=None)
+    parser.add_argument(
+        "--csv-output", type=Path, default="stabilized_benchout/results.csv"
+    )
     parser.add_argument("--target-y-ratio", type=float, default=0.45)
     parser.add_argument("--mid-ratio", type=float, default=0.30)
     parser.add_argument("--alpha-y", type=float, default=0.15)
@@ -393,8 +395,8 @@ def main() -> None:
 
     csv_rows: list[dict] = []
 
-    smooth_y: float | None = None
-    smooth_angle: float | None = None
+    smooth_y: float | None = height * args.target_y_ratio
+    smooth_angle: float | None = 0.0
     last_detected = False
 
     frame_idx = 0
@@ -408,9 +410,29 @@ def main() -> None:
             frame_bgr=frame,
             prev_y=smooth_y,
             prev_angle_deg=smooth_angle,
+            target_y_ratio=args.target_y_ratio,
             max_width=args.max_width,
             max_abs_angle_deg=args.max_abs_angle_deg,
+            search_y_min_ratio=args.search_y_min_ratio,
+            search_y_max_ratio=args.search_y_max_ratio,
         )
+
+        if detected is not None and detected.score < args.min_score:
+            detected = None
+
+        if (
+            detected is not None
+            and smooth_y is not None
+            and abs(detected.y_mid - smooth_y) > args.max_y_jump_ratio * height
+        ):
+            detected = None
+
+        if (
+            detected is not None
+            and smooth_angle is not None
+            and abs(detected.angle_deg - smooth_angle) > args.max_angle_jump_deg
+        ):
+            detected = None
 
         if detected is not None:
             smooth_y = smooth_value(smooth_y, detected.y_mid, args.alpha_y)
@@ -420,10 +442,6 @@ def main() -> None:
                 args.alpha_angle,
             )
             last_detected = True
-        elif smooth_y is None or smooth_angle is None:
-            smooth_y = height * 0.5
-            smooth_angle = 0.0
-            last_detected = False
         else:
             last_detected = False
 
